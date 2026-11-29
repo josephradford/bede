@@ -146,6 +146,7 @@ class SessionManager:
         message: str,
         model: str | None = None,
         timeout: int | None = None,
+        read_only: bool = False,
     ) -> AgentResult:
         import asyncio
 
@@ -170,6 +171,7 @@ class SessionManager:
             model=effective_model,
             session_id=session_id,
             timeout=timeout,
+            read_only=read_only,
         )
 
         if result.stale_session and session_id:
@@ -180,6 +182,7 @@ class SessionManager:
                 model=effective_model,
                 session_id=None,
                 timeout=timeout,
+                read_only=read_only,
             )
             result.stale_session = False
 
@@ -201,8 +204,11 @@ class SessionManager:
         model: str | None = None,
         timeout: int | None = None,
     ) -> AgentResult:
-        """Send a scheduled task prompt through the daily session."""
-        return await self.send(prompt, model=model, timeout=timeout)
+        """Send a scheduled task prompt through the daily session.
+
+        Scheduled runs read untrusted text unattended, so they cannot write.
+        """
+        return await self.send(prompt, model=model, timeout=timeout, read_only=True)
 
     async def clear_daily_session(self):
         """Clear the daily session so the next message starts fresh."""
