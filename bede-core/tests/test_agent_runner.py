@@ -282,3 +282,20 @@ async def test_provider_sort_can_be_changed(persona, vault):
     await runner.run("hi", FunctionModel(fn))
 
     assert seen["settings"]["openrouter_provider"]["sort"] == "latency"
+
+
+async def test_read_only_run_withholds_vault_write_tools(persona, vault):
+    offered = []
+
+    def fn(messages, info):
+        offered.append({t.name for t in info.function_tools})
+        return ModelResponse(parts=[TextPart("ok")])
+
+    runner = make_runner(persona, vault)
+    await runner.run("hi", FunctionModel(fn), read_only=True)
+    await runner.run("hi", FunctionModel(fn))
+
+    writes = {"write_file", "commit_and_push"}
+    assert not writes & offered[0]
+    assert "read_file" in offered[0]
+    assert writes <= offered[1]

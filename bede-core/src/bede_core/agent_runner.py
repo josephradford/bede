@@ -19,6 +19,7 @@ from pydantic_ai.models.openrouter import (
 )
 
 from bede_core.mcp_toolsets import connect_available
+from bede_core.vault_tools import WRITE_TOOLS
 
 log = logging.getLogger(__name__)
 
@@ -87,8 +88,12 @@ class AgentRunner:
         model: str | Model,
         session_id: str | None = None,
         timeout: int | None = None,
+        read_only: bool = False,
     ) -> AgentResult:
-        """Run one task. session_id is accepted for interface compatibility and ignored."""
+        """Run one task. session_id is accepted for interface compatibility and ignored.
+
+        read_only withholds the vault write tools. MCP toolsets are not filtered.
+        """
         effective_timeout = timeout or self._timeout
         if isinstance(model, str) and ":" not in model and self._default_model:
             log.warning("Model '%s' is not provider:name, using the default", model)
@@ -98,10 +103,13 @@ class AgentRunner:
         except OSError as e:
             return AgentResult(text=f"Persona file unreadable: {e}", returncode=1)
         reachable, missing = await connect_available(self._toolsets)
+        tools = self._tools
+        if read_only:
+            tools = [t for t in tools if t.__name__ not in WRITE_TOOLS]
         agent = Agent(
             model,
             system_prompt=persona,
-            tools=self._tools,
+            tools=tools,
             toolsets=reachable,
             model_settings=self._model_settings(),
         )

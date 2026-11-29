@@ -261,3 +261,13 @@ class TestInteractiveSession:
         assert sm.is_interactive is True
         sm.clear_interactive()
         assert sm.is_interactive is False
+
+
+async def test_scheduled_tasks_run_read_only_and_chat_does_not(sm, runner):
+    runner.run.return_value = AgentResult(text="ok")
+
+    await sm.send_task("brief me")
+    assert runner.run.call_args.kwargs["read_only"] is True
+
+    await sm.send("hello")
+    assert runner.run.call_args.kwargs["read_only"] is False

@@ -14,6 +14,7 @@ from bede_core.bot import (
     create_task_trigger_handler,
 )
 from bede_core.agent_runner import AgentRunner
+from bede_core.calendar_tools import build_calendar_tools
 from bede_core.config import Settings, check_model_config, check_telegram_config
 from bede_core.data_client import DataClient
 from bede_core.mcp_toolsets import build_toolsets, load_mcp_urls
@@ -69,7 +70,12 @@ def main():
     runner = AgentRunner(
         persona_path=settings.persona_path,
         tools=build_vault_tools(Vault(settings.vault_path))
-        + build_time_tools(settings.timezone),
+        + build_time_tools(settings.timezone)
+        + build_calendar_tools(
+            settings.calendar_config_path,
+            settings.google_token_path,
+            settings.timezone,
+        ),
         toolsets=build_toolsets(load_mcp_urls(settings.mcp_config_path)),
         timeout=settings.agent_timeout_seconds,
         max_steps=settings.max_agent_steps,

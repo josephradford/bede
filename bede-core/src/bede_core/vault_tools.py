@@ -123,6 +123,10 @@ class Vault:
             return f"Committed and pushed: {message}"
 
 
+# Withheld from runs that must not change anything.
+WRITE_TOOLS = frozenset({"write_file", "commit_and_push"})
+
+
 def build_vault_tools(vault: Vault) -> list[Callable]:
     """Plain functions for the agent. Errors come back as text so the model can recover."""
 

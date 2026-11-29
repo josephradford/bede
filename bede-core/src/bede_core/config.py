@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     quiet_hours_end: int = 7
     vault_path: str = "/vault"
     mcp_config_path: str = "/app/mcp.json"
+    # The calendar tool is off unless the config file exists.
+    calendar_config_path: str = "/calendar/calendars.json"
+    google_token_path: str = "/calendar/google-token.json"
 
     model_config = {"env_prefix": "", "case_sensitive": False}
 
