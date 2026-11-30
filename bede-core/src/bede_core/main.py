@@ -30,6 +30,9 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
+# httpx logs every request URL at INFO, and ours carry secrets (Telegram bot
+# token, signed calendar links).
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def _start_health_server(port: int = 8080):
